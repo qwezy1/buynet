@@ -8,6 +8,11 @@ import EditListingPage from '@/pages/EditListingPage';
 import AuthPage from '@/pages/AuthPage';
 import MyListingsPage from '@/pages/MyListingsPage';
 import FavoritesPage from '@/pages/FavoritesPage';
+import ProfilePage from '@/pages/ProfilePage';
+import SellerPage from '@/pages/SellerPage';
+import DialogsPage from '@/pages/DialogsPage';
+import DialogPage from '@/pages/DialogPage';
+import AdminPage from '@/pages/AdminPage';
 
 export default function App() {
   return (
@@ -22,6 +27,11 @@ export default function App() {
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/my" element={<MyListingsPage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/seller/:id" element={<SellerPage />} />
+          <Route path="/dialogs" element={<DialogsPage />} />
+          <Route path="/dialogs/:id" element={<DialogPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route
             path="*"
             element={

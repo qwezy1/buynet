@@ -7,6 +7,8 @@ import {
 } from 'typeorm';
 import { Listing } from './listing.entity';
 
+export type UserRole = 'user' | 'admin';
+
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn()
@@ -20,6 +22,14 @@ export class User {
 
   @Column()
   passwordHash: string;
+
+  /** Телефон для связи с продавцом (необязательный) */
+  @Column('varchar', { nullable: true })
+  phone: string | null;
+
+  /** user | admin; varchar вместо enum — переносимо между Postgres и sql.js */
+  @Column('varchar', { default: 'user' })
+  role: UserRole;
 
   @CreateDateColumn()
   createdAt: Date;

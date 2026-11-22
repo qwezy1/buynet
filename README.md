@@ -1,8 +1,10 @@
 # BuyNet
 
 Сервис публикации и поиска пользовательских объявлений.
-Полнотекстовый поиск, категории, фильтры по цене и городу,
-личный кабинет продавца, избранное и история просмотров.
+Полнотекстовый поиск, категории, фильтры по цене, городу и наличию фото,
+загрузка фотографий, чат покупателя с продавцом, личный кабинет,
+публичные страницы продавцов, избранное, история просмотров
+и панель администратора со статистикой.
 
 ---
 
@@ -95,9 +97,28 @@ npm run dev
 | PATCH | `/listings/:id` | JWT | изменить (только своё) |
 | DELETE | `/listings/:id` | JWT | удалить (только своё) |
 | GET | `/categories` | открыт | категории со счётчиками |
+| GET | `/listings/:id/contact` | открыт | телефон и карточка продавца |
+| GET | `/listings/:id/similar` | открыт | похожие объявления (та же категория) |
 | GET | `/favorites` | JWT | id объявлений в избранном |
 | POST | `/favorites/:listingId` | JWT | добавить в избранное |
 | DELETE | `/favorites/:listingId` | JWT | убрать из избранного |
+| POST | `/uploads` | JWT | загрузка до 8 фото (multipart, поле `files`) |
+| POST | `/dialogs` | JWT | открыть/создать диалог по объявлению |
+| GET | `/dialogs` | JWT | мои диалоги (с непрочитанными) |
+| GET | `/dialogs/unread` | JWT | число непрочитанных сообщений |
+| GET | `/dialogs/:id/messages` | JWT | сообщения диалога (помечает прочитанными) |
+| POST | `/dialogs/:id/messages` | JWT | отправить сообщение |
+| GET | `/users/me` | JWT | мой профиль |
+| PATCH | `/users/me` | JWT | изменить имя и телефон |
+| POST | `/users/me/password` | JWT | смена пароля |
+| DELETE | `/users/me` | JWT | удаление аккаунта (по паролю) |
+| GET | `/users/:id` | открыт | публичный профиль продавца + его объявления |
+| GET | `/admin/stats` | admin | статистика площадки |
+| GET | `/admin/users` | admin | пользователи (`?q=&page=`) |
+| PATCH | `/admin/users/:id` | admin | смена роли (`{ "role": "admin" }`) |
+| GET | `/admin/listings` | admin | все объявления (`?q=&page=`) |
+| PATCH | `/admin/listings/:id` | admin | снять/вернуть публикацию |
+| DELETE | `/admin/listings/:id` | admin | удалить чужое объявление |
 | GET | `/health` | открыт | health-check |
 
 ### Параметры поиска `GET /listings`
@@ -109,7 +130,8 @@ npm run dev
 | `categoryId` | number | фильтр по категории |
 | `city` | string | фильтр по городу (подстрока) |
 | `minPrice`, `maxPrice` | number | диапазон цен |
-| `sort` | enum | `newest` · `price_asc` · `price_desc` |
+| `hasPhoto` | boolean | только с фото: `?hasPhoto=true` |
+| `sort` | enum | `newest` · `oldest` · `price_asc` · `price_desc` |
 | `page`, `limit` | number | пагинация (limit ≤ 50) |
 
 Ответ: `{ items, total, page, pages }`.
@@ -124,6 +146,7 @@ npm run dev
 | `DB_USER` / `DB_PASSWORD` | `buynet` | учётные данные БД |
 | `DB_NAME` | `buynet` | имя базы |
 | `JWT_SECRET` | — | секрет подписи токенов (задать в проде) |
+| `UPLOADS_DIR` | `./uploads` | каталог для загруженных фото |
 | `PORT` | `3000` | порт API |
 
 ## Структура проекта
@@ -136,16 +159,22 @@ buynet/
 │   ├── dev.js              # раннер локальной разработки
 │   └── gen-images.js       # генератор SVG-обложек объявлений
 ├── server/                 # NestJS API
-│   ├── src/entities/       # User · Listing · Category
+│   ├── src/entities/       # User · Listing · Category · Favorite ·
+│   │                       # ListingImage · Dialog · DialogMessage
 │   ├── src/auth/           # JWT, guard, DTO
-│   ├── src/listings/       # CRUD, поиск, фильтры
+│   ├── src/listings/       # CRUD, поиск, фильтры, галерея фото
 │   ├── src/categories/     # категории со счётчиками
+│   ├── src/uploads/        # приём фото (multer) + раздача /uploads
+│   ├── src/messages/       # диалоги и сообщения
+│   ├── src/users/          # профиль, смена пароля, страница продавца
+│   ├── src/admin/          # AdminGuard, статистика, модерация
 │   └── src/seed/           # демо-данные (listings.json)
 └── app/                    # React SPA
     ├── public/img/         # локальные SVG-обложки (~4 КБ каждая)
     ├── src/pages/          # главная · карточка · создание · редактирование ·
-    │                       # auth · мои объявления · избранное
-    └── src/hooks/          # use-auth · use-favorites · use-recent
+    │                       # auth · мои объявления · избранное · профиль ·
+    │                       # продавец · диалоги · чат · админка
+    └── src/hooks/          # use-auth · use-favorites · use-recent · use-unread
 ```
 
 ## Скрипты
@@ -169,6 +198,11 @@ buynet/
 - Избранное хранится в БД (таблица `favorites`, привязка к аккаунту);
   для гостей — временно в `localStorage`. История просмотров — в
   `localStorage` браузера.
+- Фото объявлений загружаются на сервер (таблица `listing_images`,
+  файлы — в `UPLOADS_DIR`, раздача по `/uploads/<file>`); первая
+  фотография дублируется в `imageUrl` как обложка.
+- Демо-аккаунт `demo@buynet.local` имеет роль `admin` — панель
+  администратора доступна по адресу `/admin` после входа.
 
 ## Частые проблемы
 **Пустая лента локально**

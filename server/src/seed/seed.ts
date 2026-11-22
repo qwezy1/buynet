@@ -50,7 +50,13 @@ async function seed() {
 
   const passwordHash = await bcrypt.hash('demo123', 10);
   const demoUser = await users.save(
-    users.create({ email: 'demo@buynet.local', name: 'Демо Продавец', passwordHash }),
+    users.create({
+      email: 'demo@buynet.local',
+      name: 'Демо Продавец',
+      passwordHash,
+      phone: '+7 900 123-45-67',
+      role: 'admin',
+    }),
   );
 
   for (const item of LISTINGS as SeedListing[]) {

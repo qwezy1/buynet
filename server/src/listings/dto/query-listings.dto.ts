@@ -1,5 +1,5 @@
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class QueryListingsDto {
   /** Поиск по заголовку и описанию */
@@ -33,9 +33,15 @@ export class QueryListingsDto {
   @Min(0)
   maxPrice?: number;
 
+  /** Только объявления с фотографией (?hasPhoto=true) */
   @IsOptional()
-  @IsIn(['newest', 'price_asc', 'price_desc'])
-  sort?: 'newest' | 'price_asc' | 'price_desc' = 'newest';
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  hasPhoto?: boolean;
+
+  @IsOptional()
+  @IsIn(['newest', 'oldest', 'price_asc', 'price_desc'])
+  sort?: 'newest' | 'oldest' | 'price_asc' | 'price_desc' = 'newest';
 
   @IsOptional()
   @Type(() => Number)

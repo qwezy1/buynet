@@ -3,6 +3,9 @@ import { User } from '../entities/user.entity';
 import { Listing } from '../entities/listing.entity';
 import { Category } from '../entities/category.entity';
 import { Favorite } from '../entities/favorite.entity';
+import { ListingImage } from '../entities/listing-image.entity';
+import { Dialog } from '../entities/dialog.entity';
+import { DialogMessage } from '../entities/dialog-message.entity';
 
 /**
  * Конфигурация БД через переменные окружения.
@@ -10,7 +13,7 @@ import { Favorite } from '../entities/favorite.entity';
  */
 export function buildTypeOrmOptions(): TypeOrmModuleOptions {
   const base = {
-    entities: [User, Listing, Category, Favorite],
+    entities: [User, Listing, Category, Favorite, ListingImage, Dialog, DialogMessage],
     synchronize: true,
   };
 

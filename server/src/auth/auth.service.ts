@@ -13,7 +13,13 @@ import { LoginDto } from './dto/login.dto';
 
 export interface AuthResponse {
   token: string;
-  user: { id: number; email: string; name: string };
+  user: {
+    id: number;
+    email: string;
+    name: string;
+    phone: string | null;
+    role: string;
+  };
 }
 
 @Injectable()
@@ -48,7 +54,13 @@ export class AuthService {
     const token = this.jwt.sign({ sub: user.id, email: user.email });
     return {
       token,
-      user: { id: user.id, email: user.email, name: user.name },
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        phone: user.phone,
+        role: user.role,
+      },
     };
   }
 }

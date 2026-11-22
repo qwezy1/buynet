@@ -5,6 +5,10 @@ import { AuthModule } from './auth/auth.module';
 import { ListingsModule } from './listings/listings.module';
 import { CategoriesModule } from './categories/categories.module';
 import { FavoritesModule } from './favorites/favorites.module';
+import { UploadsModule } from './uploads/uploads.module';
+import { MessagesModule } from './messages/messages.module';
+import { UsersModule } from './users/users.module';
+import { AdminModule } from './admin/admin.module';
 import { Public } from './auth/jwt-auth.guard';
 
 @Controller()
@@ -23,6 +27,10 @@ export class HealthController {
     ListingsModule,
     CategoriesModule,
     FavoritesModule,
+    UploadsModule,
+    MessagesModule,
+    UsersModule,
+    AdminModule,
   ],
   controllers: [HealthController],
 })

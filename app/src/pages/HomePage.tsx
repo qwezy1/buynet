@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight, RotateCcw, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +22,7 @@ import type { Category, Listing, ListingQuery, SearchResult } from '@/types';
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Сначала новые' },
+  { value: 'oldest', label: 'Сначала старые' },
   { value: 'price_asc', label: 'Сначала дешевле' },
   { value: 'price_desc', label: 'Сначала дороже' },
 ] as const;
@@ -44,6 +46,7 @@ export default function HomePage() {
 
   const categoryId = searchParams.get('categoryId') ?? '';
   const sort = searchParams.get('sort') ?? 'newest';
+  const hasPhoto = searchParams.get('hasPhoto') === 'true';
   const page = Number(searchParams.get('page') ?? '1');
 
   const patchParams = useCallback(
@@ -95,6 +98,7 @@ export default function HomePage() {
       city: searchParams.get('city') || undefined,
       minPrice: searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : undefined,
       maxPrice: searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : undefined,
+      hasPhoto: searchParams.get('hasPhoto') === 'true' ? true : undefined,
       sort: (searchParams.get('sort') as ListingQuery['sort']) || 'newest',
       page,
       limit: 12,
@@ -274,6 +278,18 @@ export default function HomePage() {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="flex items-center gap-2 pb-2">
+            <Checkbox
+              id="filter-photo"
+              checked={hasPhoto}
+              onCheckedChange={(v) =>
+                patchParams({ hasPhoto: v === true ? 'true' : '', page: '1' })
+              }
+            />
+            <Label htmlFor="filter-photo" className="cursor-pointer font-normal">
+              Только с фото
+            </Label>
           </div>
           <div className="flex gap-2">
             <Button type="submit" variant="secondary">

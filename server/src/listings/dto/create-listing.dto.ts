@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  IsArray,
   IsInt,
   IsOptional,
   IsString,
@@ -8,6 +10,8 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+
+export const MAX_LISTING_IMAGES = 8;
 
 export class CreateListingDto {
   @IsString()
@@ -35,4 +39,14 @@ export class CreateListingDto {
   @IsOptional()
   @IsUrl({}, { message: 'Некорректная ссылка на изображение' })
   imageUrl?: string;
+
+  /** Загруженные на сервер фото (/uploads/...), первая становится обложкой */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_LISTING_IMAGES, {
+    message: `Не больше ${MAX_LISTING_IMAGES} фотографий`,
+  })
+  @IsString({ each: true })
+  @MaxLength(500, { each: true })
+  imageUrls?: string[];
 }

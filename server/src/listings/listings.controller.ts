@@ -19,23 +19,45 @@ import { CurrentUser, Public } from '../auth/jwt-auth.guard';
 export class ListingsController {
   constructor(private readonly listings: ListingsService) {}
 
-  /** Публичный поиск: ?q=&categoryId=&city=&minPrice=&maxPrice=&sort=&page=&limit= */
+  /** Публичный поиск: ?q=&categoryId=&city=&minPrice=&maxPrice=&hasPhoto=&sort=&page=&limit= */
   @Public()
   @Get()
   search(@Query() query: QueryListingsDto) {
     return this.listings.search(query);
   }
 
-  /** Мои объявления (нужна авторизация) */
+  /** Мои объявления (нужна авторизация), с пагинацией */
   @Get('mine')
-  mine(@CurrentUser() user: { sub: number }) {
-    return this.listings.findMine(user.sub);
+  mine(
+    @CurrentUser() user: { sub: number },
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.listings.findMine(
+      user.sub,
+      Math.max(1, parseInt(page ?? '1', 10) || 1),
+      Math.min(50, Math.max(1, parseInt(limit ?? '10', 10) || 10)),
+    );
   }
 
   @Public()
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.listings.findOne(id);
+  }
+
+  /** Контакты продавца — по кнопке «Показать телефон» */
+  @Public()
+  @Get(':id/contact')
+  contact(@Param('id', ParseIntPipe) id: number) {
+    return this.listings.contact(id);
+  }
+
+  /** Похожие объявления (та же категория) */
+  @Public()
+  @Get(':id/similar')
+  similar(@Param('id', ParseIntPipe) id: number) {
+    return this.listings.similar(id);
   }
 
   @Post()

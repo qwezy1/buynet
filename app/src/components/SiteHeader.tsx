@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router';
-import { Heart, LogOut, Plus, User as UserIcon } from 'lucide-react';
+import { Heart, LogOut, MessageCircle, Plus, Shield, User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { useFavorites } from '@/hooks/use-favorites';
+import { useUnreadMessages } from '@/hooks/use-unread';
 
 export function Logo() {
   return (
@@ -25,6 +26,7 @@ export function Logo() {
 export function SiteHeader() {
   const { user, isAuthenticated, logout } = useAuth();
   const { ids: favorites } = useFavorites();
+  const unread = useUnreadMessages();
   const navigate = useNavigate();
 
   return (
@@ -45,13 +47,34 @@ export function SiteHeader() {
           </Button>
           {isAuthenticated ? (
             <>
+              <Button variant="ghost" size="sm" asChild className="relative">
+                <Link to="/dialogs" aria-label="Сообщения">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Сообщения</span>
+                  {unread > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                      {unread}
+                    </span>
+                  )}
+                </Link>
+              </Button>
               <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
                 <Link to="/my">Мои объявления</Link>
               </Button>
-              <span className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground">
-                <UserIcon className="h-4 w-4" aria-hidden="true" />
-                {user?.name}
-              </span>
+              {user?.role === 'admin' && (
+                <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
+                  <Link to="/admin">
+                    <Shield className="h-4 w-4" aria-hidden="true" />
+                    Админка
+                  </Link>
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" asChild className="hidden md:inline-flex">
+                <Link to="/profile">
+                  <UserIcon className="h-4 w-4" aria-hidden="true" />
+                  {user?.name}
+                </Link>
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"

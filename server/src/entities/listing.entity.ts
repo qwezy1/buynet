@@ -5,11 +5,13 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
 import { Category } from './category.entity';
+import { ListingImage } from './listing-image.entity';
 
 @Entity('listings')
 export class Listing {
@@ -30,8 +32,12 @@ export class Listing {
   @Column()
   city: string;
 
+  /** Обложка: первая из images либо внешняя ссылка */
   @Column('text', { nullable: true })
   imageUrl: string | null;
+
+  @OneToMany(() => ListingImage, (image) => image.listing, { cascade: true })
+  images: ListingImage[];
 
   @Column({ default: true })
   isActive: boolean;

@@ -1,19 +1,87 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { ArrowLeft, Calendar, Eye, MapPin, User as UserIcon } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router';
+import {
+  ArrowLeft,
+  Calendar,
+  Eye,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Phone,
+  User as UserIcon,
+} from 'lucide-react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ListingCard } from '@/components/ListingCard';
-import { getListing, searchListings } from '@/lib/api';
+import {
+  getListing,
+  getListingContact,
+  getSimilarListings,
+  openDialog,
+} from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
 import { recordView } from '@/hooks/use-recent';
-import type { Listing } from '@/types';
+import { useAuth } from '@/hooks/use-auth';
+import type { Listing, SellerContact } from '@/types';
+
+function Gallery({ images, title }: { images: string[]; title: string }) {
+  const [active, setActive] = useState(0);
+
+  if (images.length === 0) {
+    return (
+      <div
+        className="flex aspect-[4/3] items-center justify-center rounded-2xl border bg-muted font-display text-8xl font-semibold text-primary/25"
+        aria-hidden="true"
+      >
+        {title.charAt(0)}
+      </div>
+    );
+  }
+
+  const current = Math.min(active, images.length - 1);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="overflow-hidden rounded-2xl border bg-muted">
+        <img
+          src={images[current]}
+          alt={title}
+          className="aspect-[4/3] w-full object-cover"
+        />
+      </div>
+      {images.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Фотографии">
+          {images.map((url, i) => (
+            <button
+              key={url}
+              type="button"
+              role="tab"
+              aria-selected={i === current}
+              aria-label={`Фото ${i + 1}`}
+              onClick={() => setActive(i)}
+              className={`h-16 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                i === current ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'
+              }`}
+            >
+              <img src={url} alt="" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function ListingPage() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
   const [listing, setListing] = useState<Listing | null>(null);
   const [similar, setSimilar] = useState<Listing[]>([]);
+  const [contact, setContact] = useState<SellerContact | null>(null);
+  const [contactLoading, setContactLoading] = useState(false);
+  const [chatLoading, setChatLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,21 +89,49 @@ export default function ListingPage() {
     if (!id) return;
     setLoading(true);
     setSimilar([]);
+    setContact(null);
     getListing(Number(id))
       .then((l) => {
         setListing(l);
         recordView(l.id);
-        if (l.category) {
-          searchListings({ categoryId: l.category.id, limit: 5 })
-            .then((res) =>
-              setSimilar(res.items.filter((x) => x.id !== l.id).slice(0, 4)),
-            )
-            .catch(() => setSimilar([]));
-        }
+        getSimilarListings(l.id)
+          .then(setSimilar)
+          .catch(() => setSimilar([]));
       })
       .catch((err) => setError(err.message ?? 'Не удалось загрузить объявление'))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const showPhone = async () => {
+    if (!listing) return;
+    setContactLoading(true);
+    try {
+      setContact(await getListingContact(listing.id));
+    } catch (err: any) {
+      toast.error(err.message ?? 'Не удалось загрузить контакты');
+    } finally {
+      setContactLoading(false);
+    }
+  };
+
+  const writeSeller = async () => {
+    if (!listing) return;
+    if (!isAuthenticated) {
+      navigate('/auth');
+      return;
+    }
+    setChatLoading(true);
+    try {
+      const dialog = await openDialog(listing.id);
+      navigate(`/dialogs/${dialog.id}`);
+    } catch (err: any) {
+      toast.error(err.message ?? 'Не удалось открыть диалог');
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const isOwn = !!user && !!listing?.author && user.id === listing.author.id;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
@@ -64,30 +160,18 @@ export default function ListingPage() {
         </div>
       ) : (
         <article className="grid gap-6 md:grid-cols-2">
-          <div className="overflow-hidden rounded-2xl border bg-muted">
-            {listing.imageUrl ? (
-              <img
-                src={listing.imageUrl}
-                alt={listing.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div
-                className="flex aspect-[4/3] items-center justify-center font-display text-8xl font-semibold text-primary/25"
-                aria-hidden="true"
-              >
-                {listing.title.charAt(0)}
-              </div>
-            )}
-          </div>
+          <Gallery images={listing.images ?? []} title={listing.title} />
 
           <div className="flex flex-col gap-4">
             <div>
-              {listing.category && (
-                <Badge variant="secondary" className="mb-2">
-                  {listing.category.name}
-                </Badge>
-              )}
+              <div className="mb-2 flex items-center gap-2">
+                {listing.category && (
+                  <Badge variant="secondary">{listing.category.name}</Badge>
+                )}
+                {!listing.isActive && (
+                  <Badge variant="destructive">Снято с публикации</Badge>
+                )}
+              </div>
               <h1 className="font-display text-2xl font-semibold leading-tight">
                 {listing.title}
               </h1>
@@ -112,14 +196,63 @@ export default function ListingPage() {
                 <dt className="sr-only">Просмотры</dt>
                 <dd>{listing.views} просмотров</dd>
               </div>
-              {listing.author && (
+              {(listing.favoritesCount ?? 0) > 0 && (
                 <div className="flex items-center gap-2">
-                  <UserIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                  <dt className="sr-only">Продавец</dt>
-                  <dd>{listing.author.name}</dd>
+                  <Heart className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  <dt className="sr-only">В избранном</dt>
+                  <dd>В избранном у {listing.favoritesCount} чел.</dd>
                 </div>
               )}
             </dl>
+
+            {listing.author && (
+              <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+                <Link
+                  to={`/seller/${listing.author.id}`}
+                  className="flex items-center gap-2 font-semibold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                >
+                  <UserIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  {listing.author.name}
+                </Link>
+                {contact?.phone && (
+                  <a
+                    href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                    className="text-lg font-semibold text-primary"
+                  >
+                    {contact.phone}
+                  </a>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  {!contact && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={showPhone}
+                      disabled={contactLoading}
+                    >
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      {contactLoading ? 'Загрузка…' : 'Показать телефон'}
+                    </Button>
+                  )}
+                  {contact && !contact.phone && (
+                    <p className="text-sm text-muted-foreground">
+                      Продавец не указал телефон — напишите ему в чат.
+                    </p>
+                  )}
+                  {!isOwn && (
+                    <Button size="sm" onClick={writeSeller} disabled={chatLoading}>
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      {chatLoading ? 'Открываю…' : 'Написать продавцу'}
+                    </Button>
+                  )}
+                  {isOwn && (
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to={`/edit/${listing.id}`}>Редактировать</Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
 
             <div>
               <h2 className="mb-1 font-semibold">Описание</h2>
