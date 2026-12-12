@@ -101,7 +101,7 @@ export default function DialogPage() {
           </Link>
         </Button>
         <div className="min-w-0">
-          <h1 className="truncate font-display text-lg font-semibold">
+          <h1 className="truncate font-display text-lg">
             {dialog ? dialog.other.name : <Skeleton className="inline-block h-5 w-32" />}
           </h1>
           {dialog?.listing && (

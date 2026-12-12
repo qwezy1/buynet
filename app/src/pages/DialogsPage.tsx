@@ -36,7 +36,7 @@ export default function DialogsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold">Сообщения</h1>
+      <h1 className="font-display text-2xl">Сообщения</h1>
 
       <div className="mt-6 flex flex-col gap-2">
         {dialogs === null ? (
@@ -46,7 +46,7 @@ export default function DialogsPage() {
         ) : dialogs.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card py-16 text-center">
             <MessageCircle className="h-10 w-10 text-muted-foreground/40" aria-hidden="true" />
-            <p className="font-display text-xl font-semibold">Пока нет диалогов</p>
+            <p className="font-display text-xl">Пока нет диалогов</p>
             <p className="max-w-md text-sm text-muted-foreground">
               Откройте объявление и нажмите «Написать продавцу» — диалог появится здесь.
             </p>
@@ -59,7 +59,7 @@ export default function DialogsPage() {
             <Link
               key={d.id}
               to={`/dialogs/${d.id}`}
-              className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="card-lift flex items-center gap-3 rounded-2xl border bg-card p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
                 {d.listing?.imageUrl ? (
@@ -72,7 +72,7 @@ export default function DialogsPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate font-semibold">{d.other.name}</p>
+                  <p className="truncate font-medium">{d.other.name}</p>
                   {d.lastMessage && (
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {formatDate(d.lastMessage.createdAt)}
@@ -91,7 +91,7 @@ export default function DialogsPage() {
               </div>
               {d.unread > 0 && (
                 <span
-                  className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground"
+                  className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-medium text-primary-foreground"
                   aria-label={`Непрочитанных: ${d.unread}`}
                 >
                   {d.unread}

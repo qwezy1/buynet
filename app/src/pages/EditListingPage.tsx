@@ -48,7 +48,7 @@ export default function EditListingPage() {
         </Link>
       </Button>
 
-      <h1 className="font-display text-2xl font-semibold">Редактирование</h1>
+      <h1 className="font-display text-2xl">Редактирование</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Изменения сразу видны всем посетителям.
       </p>
@@ -61,7 +61,7 @@ export default function EditListingPage() {
         </div>
       ) : loadError || !listing ? (
         <div className="mt-6 rounded-2xl border bg-card py-16 text-center">
-          <p className="font-semibold">{loadError ?? 'Объявление не найдено'}</p>
+          <p className="font-medium">{loadError ?? 'Объявление не найдено'}</p>
           <Button variant="secondary" className="mt-3" asChild>
             <Link to="/my">К моим объявлениям</Link>
           </Button>

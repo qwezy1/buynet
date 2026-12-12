@@ -32,7 +32,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
   if (images.length === 0) {
     return (
       <div
-        className="flex aspect-[4/3] items-center justify-center rounded-2xl border bg-muted font-display text-8xl font-semibold text-primary/25"
+        className="flex aspect-[4/3] items-center justify-center rounded-2xl border bg-muted font-display text-8xl text-primary/25"
         aria-hidden="true"
       >
         {title.charAt(0)}
@@ -153,7 +153,7 @@ export default function ListingPage() {
         </div>
       ) : error || !listing ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card py-16 text-center">
-          <p className="font-semibold">{error ?? 'Объявление не найдено'}</p>
+          <p className="font-medium">{error ?? 'Объявление не найдено'}</p>
           <Button variant="secondary" asChild>
             <Link to="/">На главную</Link>
           </Button>
@@ -172,7 +172,7 @@ export default function ListingPage() {
                   <Badge variant="destructive">Снято с публикации</Badge>
                 )}
               </div>
-              <h1 className="font-display text-2xl font-semibold leading-tight">
+              <h1 className="font-display text-2xl leading-tight">
                 {listing.title}
               </h1>
             </div>
@@ -209,7 +209,7 @@ export default function ListingPage() {
               <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
                 <Link
                   to={`/seller/${listing.author.id}`}
-                  className="flex items-center gap-2 font-semibold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                  className="flex items-center gap-2 font-medium hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                 >
                   <UserIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   {listing.author.name}
@@ -217,7 +217,7 @@ export default function ListingPage() {
                 {contact?.phone && (
                   <a
                     href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
-                    className="text-lg font-semibold text-primary"
+                    className="text-lg font-medium text-primary"
                   >
                     {contact.phone}
                   </a>
@@ -255,7 +255,7 @@ export default function ListingPage() {
             )}
 
             <div>
-              <h2 className="mb-1 font-semibold">Описание</h2>
+              <h2 className="mb-1 font-medium">Описание</h2>
               <p className="whitespace-pre-wrap text-muted-foreground">
                 {listing.description}
               </p>
@@ -266,7 +266,7 @@ export default function ListingPage() {
 
       {!loading && similar.length > 0 && (
         <section className="mt-10" aria-label="Похожие объявления">
-          <h2 className="font-display mb-4 text-xl font-semibold">
+          <h2 className="font-display mb-4 text-xl">
             Похожие объявления
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

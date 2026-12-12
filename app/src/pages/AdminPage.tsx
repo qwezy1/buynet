@@ -52,7 +52,7 @@ function StatsCards({ stats }: { stats: AdminStats }) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {cards.map((c) => (
         <div key={c.label} className="rounded-2xl border bg-card p-4">
-          <p className="font-display text-2xl font-semibold text-primary">{c.value}</p>
+          <p className="font-display text-2xl text-primary">{c.value}</p>
           <p className="mt-1 text-xs text-muted-foreground">{c.label}</p>
         </div>
       ))}
@@ -64,7 +64,7 @@ function CategoryBars({ stats }: { stats: AdminStats }) {
   const max = Math.max(1, ...stats.byCategory.map((c) => c.count));
   return (
     <div className="rounded-2xl border bg-card p-5">
-      <h2 className="mb-4 font-semibold">Объявления по категориям</h2>
+      <h2 className="mb-4 font-medium">Объявления по категориям</h2>
       <div className="flex flex-col gap-2.5">
         {stats.byCategory.map((c) => (
           <div key={c.name} className="flex items-center gap-3 text-sm">
@@ -161,7 +161,7 @@ export default function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-16 text-center text-muted-foreground">
+      <div className="wrap-page py-16 text-center text-muted-foreground">
         Проверяю права доступа…
       </div>
     );
@@ -205,8 +205,8 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold">Панель администратора</h1>
+    <div className="wrap-page py-8">
+      <h1 className="font-display text-2xl">Панель администратора</h1>
 
       <div className="mt-6">
         {stats ? <StatsCards stats={stats} /> : <Skeleton className="h-24 w-full rounded-2xl" />}

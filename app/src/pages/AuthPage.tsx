@@ -114,7 +114,7 @@ export default function AuthPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-12">
       <Logo />
-      <h1 className="font-display mt-6 text-2xl font-semibold">
+      <h1 className="font-display mt-6 text-2xl">
         Добро пожаловать
       </h1>
       <p className="mt-1 text-center text-sm text-muted-foreground">

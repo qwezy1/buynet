@@ -80,9 +80,9 @@ export default function MyListingsPage() {
   const items = result?.items ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="wrap-page py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold">Мои объявления</h1>
+        <h1 className="font-display text-2xl">Мои объявления</h1>
         <Button asChild>
           <Link to="/create">
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -100,14 +100,14 @@ export default function MyListingsPage() {
           </div>
         ) : error ? (
           <div className="rounded-2xl border bg-card py-16 text-center">
-            <p className="font-semibold">{error}</p>
+            <p className="font-medium">{error}</p>
             <Button variant="secondary" className="mt-3" onClick={() => load()}>
               Повторить
             </Button>
           </div>
         ) : !items || items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card py-16 text-center">
-            <p className="font-display text-xl font-semibold">Пока пусто</p>
+            <p className="font-display text-xl">Пока пусто</p>
             <p className="text-sm text-muted-foreground">
               Разместите первое объявление — это займёт минуту.
             </p>
@@ -145,7 +145,7 @@ export default function MyListingsPage() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="truncate font-semibold">{listing.title}</p>
+                        <p className="truncate font-medium">{listing.title}</p>
                         {!listing.isActive && (
                           <Badge variant="secondary" className="shrink-0">
                             Неактивно

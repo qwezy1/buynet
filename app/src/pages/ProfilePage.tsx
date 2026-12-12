@@ -103,7 +103,7 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold">Профиль</h1>
+      <h1 className="font-display text-2xl">Профиль</h1>
       {me && (
         <p className="mt-1 text-sm text-muted-foreground">
           {me.email} · на BuyNet с {formatDate(me.createdAt ?? '')}
@@ -112,7 +112,7 @@ export default function ProfilePage() {
       )}
 
       <form onSubmit={saveProfile} className="mt-6 flex flex-col gap-4 rounded-2xl border bg-card p-6">
-        <h2 className="font-semibold">Личные данные</h2>
+        <h2 className="font-medium">Личные данные</h2>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="profile-name">Имя</Label>
           <Input
@@ -144,7 +144,7 @@ export default function ProfilePage() {
       </form>
 
       <form onSubmit={savePassword} className="mt-4 flex flex-col gap-4 rounded-2xl border bg-card p-6">
-        <h2 className="font-semibold">Смена пароля</h2>
+        <h2 className="font-medium">Смена пароля</h2>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="pwd-current">Текущий пароль</Label>
           <Input
@@ -174,7 +174,7 @@ export default function ProfilePage() {
       </form>
 
       <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-destructive/40 bg-card p-6">
-        <h2 className="font-semibold text-destructive">Опасная зона</h2>
+        <h2 className="font-medium text-destructive">Опасная зона</h2>
         <p className="text-sm text-muted-foreground">
           Удаление аккаунта необратимо: вместе с ним удалятся все ваши объявления,
           избранное и переписка.

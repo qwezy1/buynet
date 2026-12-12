@@ -1,0 +1,21 @@
+{
+ "palettes": [],
+ "types": [],
+ "dealt": [
+  "hanken",
+  "instrument-serif",
+  "host"
+ ],
+ "moments": [
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-12T02:41:42.228Z",
+   "seed": "76fc53df"
+  },
+  {
+   "id": "word-highlight",
+   "at": "2026-12-12T02:41:42.228Z",
+   "seed": "76fc53df"
+  }
+ ]
+}

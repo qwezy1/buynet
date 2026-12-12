@@ -24,7 +24,7 @@ export default function SellerPage() {
   }, [id]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="wrap-page py-8">
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link to="/">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -43,7 +43,7 @@ export default function SellerPage() {
         </>
       ) : error || !profile ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card py-16 text-center">
-          <p className="font-semibold">{error ?? 'Продавец не найден'}</p>
+          <p className="font-medium">{error ?? 'Продавец не найден'}</p>
           <Button variant="secondary" asChild>
             <Link to="/">На главную</Link>
           </Button>
@@ -55,7 +55,7 @@ export default function SellerPage() {
               <UserIcon className="h-7 w-7 text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-display text-2xl font-semibold">{profile.user.name}</h1>
+              <h1 className="font-display text-2xl">{profile.user.name}</h1>
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 На BuyNet с {formatDate(profile.user.createdAt)} · объявлений:{' '}
@@ -64,7 +64,7 @@ export default function SellerPage() {
             </div>
           </div>
 
-          <h2 className="font-display mb-4 mt-8 text-xl font-semibold">
+          <h2 className="font-display mb-4 mt-8 text-xl">
             Объявления продавца
           </h2>
           {profile.listings.length === 0 ? (

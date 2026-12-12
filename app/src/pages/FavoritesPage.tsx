@@ -35,8 +35,8 @@ export default function FavoritesPage() {
   }, [ids, page]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="font-display text-2xl font-semibold">Избранное</h1>
+    <div className="wrap-page py-8">
+      <h1 className="font-display text-2xl">Избранное</h1>
 
       <div className="mt-6">
         {items === null ? (
@@ -48,7 +48,7 @@ export default function FavoritesPage() {
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card py-16 text-center">
             <Heart className="h-10 w-10 text-muted-foreground/40" aria-hidden="true" />
-            <p className="font-display text-xl font-semibold">Пока пусто</p>
+            <p className="font-display text-xl">Пока пусто</p>
             <p className="max-w-md text-sm text-muted-foreground">
               Нажимайте на сердечко в карточке объявления — оно сохранится здесь.
             </p>

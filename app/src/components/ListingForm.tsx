@@ -189,7 +189,7 @@ export function ListingForm({ initial, submitting, error, submitLabel, onSubmit 
             >
               <img src={url} alt={`Фото ${i + 1}`} className="h-full w-full object-cover" />
               {i === 0 && (
-                <span className="absolute left-1.5 top-1.5 rounded-md bg-background/90 px-1.5 py-0.5 text-[10px] font-semibold">
+                <span className="absolute left-1.5 top-1.5 rounded-md bg-background/90 px-1.5 py-0.5 text-[10px] font-medium">
                   Обложка
                 </span>
               )}

@@ -26,7 +26,7 @@ export default function CreateListingPage() {
         </Link>
       </Button>
 
-      <h1 className="font-display text-2xl font-semibold">Новое объявление</h1>
+      <h1 className="font-display text-2xl">Новое объявление</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Заполните поля — объявление сразу появится в поиске.
       </p>
